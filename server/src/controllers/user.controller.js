@@ -56,9 +56,10 @@ const loginUser = asyncHandler(async (req, res) => {
     const accessToken = user.generateAccessToken()
 
     const options = {
-        httpOnly: true,
-        secure: true
-    }
+    httpOnly: true,
+    secure: true,
+    sameSite: 'none'
+}
 
     return res
         .status(200)
