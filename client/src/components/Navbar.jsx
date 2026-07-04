@@ -12,6 +12,7 @@ function Navbar() {
     } catch(e) {
         console.log(e)
     } finally {
+        localStorage.removeItem('accessToken')
         setUser(null)
         navigate('/login')
     }
