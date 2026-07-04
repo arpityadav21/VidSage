@@ -56,24 +56,24 @@ function StudyPage() {
             <h1 className="text-3xl font-bold mb-2">{video.title || video.videoId}</h1>
             <a href={video.youtubeUrl} target="_blank" className="text-blue-400 text-sm mb-6 block">Watch on YouTube ↗</a>
 
-            {/* Tabs */}
-            <div className={`px-4 py-2 rounded-lg capitalize font-semibold ${
-            activeTab === tab 
-            ? 'bg-blue-600' 
-            : tab === 'ask ai' 
-            ? 'bg-indigo-500 hover:bg-indigo-400 text-white' 
-            : 'bg-gray-700 hover:bg-gray-600'
-            }`}>
-                {tabs.map(tab => (
-                    <button
-                        key={tab}
-                        onClick={() => setActiveTab(tab)}
-                        className={`px-4 py-2 rounded-lg capitalize font-semibold ${activeTab === tab ? 'bg-blue-600' : 'bg-gray-700 hover:bg-gray-600'}`}
-                    >
-                        {tab}
-                    </button>
-                ))}
-            </div>
+           {/* Tabs */}
+<div className="flex gap-2 mb-6 flex-wrap">
+    {tabs.map(tab => (
+        <button
+            key={tab}
+            onClick={() => setActiveTab(tab)}
+            className={`px-4 py-2 rounded-lg capitalize font-semibold ${
+                activeTab === tab 
+                    ? 'bg-blue-600' 
+                    : tab === 'ask ai' 
+                        ? 'bg-indigo-500 hover:bg-indigo-400 text-white' 
+                        : 'bg-gray-700 hover:bg-gray-600'
+            }`}
+        >
+            {tab}
+        </button>
+    ))}
+</div>
 
             {/* Summary */}
             {activeTab === 'summary' && (
