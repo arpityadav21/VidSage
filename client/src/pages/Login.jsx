@@ -19,6 +19,7 @@ function Login() {
     try {
         const res = await api.post('/users/login', { email, password })
         setUser(res.data.data.user)
+        localStorage.setItem('accessToken', res.data.data.accessToken)
         navigate('/dashboard')
     } catch (err) {
         setError(err.response?.data?.message || 'Login failed')
