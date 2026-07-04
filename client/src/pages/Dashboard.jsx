@@ -51,6 +51,7 @@ function Dashboard() {
                             className="bg-gray-800 rounded-xl p-6 cursor-pointer hover:bg-gray-700 transition"
                         >
                             <h2 className="text-lg font-semibold mb-2">{video.title || video.videoId}</h2>
+                            <span className="bg-indigo-900 text-indigo-300 text-xs px-2 py-1 rounded-full">{video.authorName}</span>
                             <p className="text-gray-400 text-sm line-clamp-3">{video.summary}</p>
                             <div className="flex gap-2 mt-3 flex-wrap">
                                 {video.tags?.map(tag => (

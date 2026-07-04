@@ -18,6 +18,10 @@ const videoSchema = new mongoose.Schema({
         type: String,
         default: ""
     },
+    authorName: {
+    type: String,
+    default: ""
+    },
     summary: {
         type: String,
         default: ""

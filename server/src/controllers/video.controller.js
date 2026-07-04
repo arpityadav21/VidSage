@@ -12,7 +12,7 @@ const processVideo = asyncHandler(async (req, res) => {
         throw new ApiError(400, "YouTube URL is required")
     }
 
-    const { videoId, transcript } = await getTranscript(youtubeUrl)
+    const { videoId, transcript, title, authorName } = await getTranscript(youtubeUrl)
 
     const summary = await generateContent(`Summarize this transcript in 100 words:\n${transcript}`)
 
@@ -38,6 +38,8 @@ try {
     quiz = p2.quiz || []
 } catch(e) { flashcards = []; quiz = [] }
     const video = await Video.create({
+    title,  
+    authorName,  
     youtubeUrl,
     videoId,
     summary,

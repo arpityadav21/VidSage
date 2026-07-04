@@ -1,19 +1,27 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import api from '../api/axios'
 
 function Navbar() {
     const { setUser } = useAuth()
     const navigate = useNavigate()
 
-    const handleLogout = () => {
+    const handleLogout = async () => {
+    try {
+        await api.post('/users/logout')
+    } catch(e) {
+        console.log(e)
+    } finally {
         setUser(null)
         navigate('/login')
     }
+}
 
     return (
         <nav className="bg-gray-800 text-white px-8 py-4 flex justify-between items-center">
-            <span className="text-xl font-bold text-indigo-400">VidSage</span>
+            <span className="text-3xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent tracking-wide">VidSage ✦</span>
             <div className="flex gap-6">
+                <Link to="/" className="hover:text-indigo-400">Home</Link>
                 <Link to="/dashboard" className="hover:text-indigo-400">Dashboard</Link>
                 <Link to="/process" className="hover:text-indigo-400">Process Video</Link>
             </div>
