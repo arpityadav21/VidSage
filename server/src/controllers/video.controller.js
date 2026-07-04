@@ -122,4 +122,21 @@ const deleteVideo = asyncHandler(async (req, res) => {
 })
 
 
-export { processVideo, getUserVideos, getVideoById, updateVideo, deleteVideo }
+const askQuestion = asyncHandler(async (req, res) => {
+    const { question, context } = req.body
+
+    if (!question || !context) {
+        throw new ApiError(400, "Question and context are required")
+    }
+
+    const answer = await generateContent(
+        `You are a study assistant. Answer the following question based only on this video content:\n\n${context}\n\nQuestion: ${question}\n\nAnswer clearly and concisely.`
+    )
+
+    return res
+        .status(200)
+        .json(new ApiResponse(200, { answer }, "Answer generated"))
+})
+
+
+export { processVideo, getUserVideos, getVideoById, updateVideo, deleteVideo, askQuestion }

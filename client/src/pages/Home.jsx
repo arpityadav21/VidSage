@@ -1,6 +1,9 @@
 import { Link } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 
 function Home() {
+    const { user } = useAuth()
+
     return (
         <div className="min-h-screen bg-gray-900 text-white">
 
@@ -9,8 +12,14 @@ function Home() {
                 <h1 className="text-5xl font-bold mb-4">Study Smarter with <span className="text-indigo-400">VidSage</span></h1>
                 <p className="text-gray-400 text-xl max-w-xl mb-8">Your personal AI study companion that remembers everything you've learned from YouTube — and makes sure you actually retain it.</p>
                 <div className="flex gap-4">
-                    <Link to="/register" className="bg-indigo-600 hover:bg-indigo-700 px-6 py-3 rounded-lg font-bold">Get Started</Link>
-                    <Link to="/login" className="bg-gray-700 hover:bg-gray-600 px-6 py-3 rounded-lg font-bold">Login</Link>
+                    {user ? (
+                        <Link to="/dashboard" className="bg-indigo-600 hover:bg-indigo-700 px-6 py-3 rounded-lg font-bold">Go to Dashboard</Link>
+                    ) : (
+                        <>
+                            <Link to="/register" className="bg-indigo-600 hover:bg-indigo-700 px-6 py-3 rounded-lg font-bold">Get Started</Link>
+                            <Link to="/login" className="bg-gray-700 hover:bg-gray-600 px-6 py-3 rounded-lg font-bold">Login</Link>
+                        </>
+                    )}
                 </div>
             </div>
 
