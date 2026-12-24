@@ -4,6 +4,7 @@ import { useParams } from 'react-router-dom'
 import api from '../api/axios'
 import Prose from '../components/Prose'
 import Quiz from '../components/Quiz'
+import ExportMenu from '../components/ExportMenu'
 import { splitNotesAndChapters } from '../utils/notes'
 
 function StudyPage() {
@@ -67,11 +68,16 @@ function StudyPage() {
     return (
         <div className="min-h-screen bg-gray-900 text-white">
             <div className="max-w-4xl mx-auto px-6 pt-10 pb-16">
-                <h1 className="text-3xl md:text-4xl font-extrabold leading-tight mb-2">{video.title || video.videoId}</h1>
-                <p className="text-gray-400 mb-8">
-                    {video.authorName && <span>{video.authorName} · </span>}
-                    <a href={video.youtubeUrl} target="_blank" rel="noreferrer" className="text-marker hover:underline">Watch on YouTube</a>
-                </p>
+                <div className="flex flex-wrap justify-between items-start gap-4 mb-8">
+                    <div className="min-w-0">
+                        <h1 className="text-3xl md:text-4xl font-extrabold leading-tight mb-2">{video.title || video.videoId}</h1>
+                        <p className="text-gray-400">
+                            {video.authorName && <span>{video.authorName} · </span>}
+                            <a href={video.youtubeUrl} target="_blank" rel="noreferrer" className="text-marker hover:underline">Watch on YouTube</a>
+                        </p>
+                    </div>
+                    <ExportMenu video={video} />
+                </div>
 
                 <div role="tablist" className="flex gap-1 border-b border-gray-700 mb-8 overflow-x-auto">
                     {tabs.map(tab => (
