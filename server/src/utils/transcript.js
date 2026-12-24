@@ -1,8 +1,22 @@
-const getTranscript = async (youtubeUrl) => {
-    const urlObj = new URL(youtubeUrl)
-    const videoId = urlObj.searchParams.get("v")
+import { ApiError } from "./ApiError.js"
 
-    if (!videoId) throw new Error("Invalid YouTube URL")
+const getTranscript = async (youtubeUrl) => {
+    let videoId = null
+    try {
+        const urlObj = new URL(youtubeUrl.trim())
+        const host = urlObj.hostname.replace("www.", "")
+        if (host === "youtu.be") {
+            videoId = urlObj.pathname.slice(1)
+        } else if (host.endsWith("youtube.com")) {
+            videoId = urlObj.searchParams.get("v") || urlObj.pathname.split("/").filter(Boolean).pop()
+            if (urlObj.pathname === "/watch" && !urlObj.searchParams.get("v")) videoId = null
+        }
+    } catch (e) {
+        videoId = null
+    }
+
+    if (!videoId) throw new ApiError(400, "Please enter a valid YouTube video link")
+    youtubeUrl = `https://www.youtube.com/watch?v=${videoId}`
 
     // Get title and channel via oEmbed
     const oEmbedRes = await fetch(`https://www.youtube.com/oembed?url=${youtubeUrl}&format=json`)
@@ -19,7 +33,7 @@ const getTranscript = async (youtubeUrl) => {
 
     const data = await response.json()
 
-    if (!data.content) throw new Error("No transcript available for this video")
+    if (!data.content) throw new ApiError(422, data.message || data.error || "No transcript available for this video")
 
     const transcript = data.content
         .map(item => item.text)
