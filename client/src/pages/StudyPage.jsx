@@ -4,6 +4,7 @@ import { useParams } from 'react-router-dom'
 import api from '../api/axios'
 import Prose from '../components/Prose'
 import Quiz from '../components/Quiz'
+import { splitNotesAndChapters } from '../utils/notes'
 
 function StudyPage() {
     const { videoId } = useParams()
@@ -51,6 +52,8 @@ function StudyPage() {
     if (loading) return <div className="min-h-screen bg-gray-900 flex items-center justify-center text-white"><Spinner size={36} /></div>
     if (!video) return <div className="min-h-screen bg-gray-900 flex items-center justify-center text-gray-300 text-xl">Video not found</div>
 
+    const { notes, chapters } = splitNotesAndChapters(video)
+
     const tabs = [
         { id: 'summary', label: 'Summary' },
         { id: 'notes', label: 'Notes' },
@@ -88,8 +91,8 @@ function StudyPage() {
                 </div>
 
                 {activeTab === 'summary' && <Prose text={video.summary} />}
-                {activeTab === 'notes' && <Prose text={video.notes} />}
-                {activeTab === 'chapters' && <Prose text={video.chapters} />}
+                {activeTab === 'notes' && <Prose text={notes} />}
+                {activeTab === 'chapters' && (chapters ? <Prose text={chapters} /> : <p className="text-gray-400">No chapters were generated for this video.</p>)}
 
                 {activeTab === 'flashcards' && (
                     <div>

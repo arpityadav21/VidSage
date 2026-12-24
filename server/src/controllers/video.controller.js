@@ -19,15 +19,16 @@ const normalizeQuiz = (quiz = []) => quiz.map((q) => {
     const options = (q.options || []).map(stripLetter).slice(0, 4)
     if (!q.question || options.length < 2) return null
 
-    let index = Number.isInteger(q.answerIndex) ? q.answerIndex : -1
-    if (index < 0 && q.answer !== undefined) {
+    // The answer text is the most reliable signal, models often miscount positions
+    let index = -1
+    if (q.answer !== undefined && q.answer !== null) {
         const answer = String(q.answer).trim()
-        if (/^[A-D]$/i.test(answer)) {
+        index = options.findIndex(o => o.toLowerCase() === stripLetter(answer).toLowerCase())
+        if (index < 0 && /^[A-D]$/i.test(answer)) {
             index = answer.toUpperCase().charCodeAt(0) - 65
-        } else {
-            index = options.findIndex(o => o.toLowerCase() === stripLetter(answer).toLowerCase())
         }
     }
+    if (index < 0 && Number.isInteger(q.answerIndex)) index = q.answerIndex
     if (index < 0 || index >= options.length) return null
 
     return {
@@ -45,6 +46,15 @@ Rules: write 5 flashcards and 5 quiz questions. Every quiz question has exactly 
 
 ${material}`
 
+const splitNotesAndChapters = (text) => {
+    const heading = /^[#*\s_]*chapters?[*\s_]*:?[*\s_]*$/im
+    const notesHeading = /^[#*\s_]*(study\s+)?notes?[*\s_]*:?[*\s_]*$/im
+    const match = text.match(heading)
+    const notesPart = match ? text.slice(0, match.index) : text
+    const chapters = match ? text.slice(match.index + match[0].length).trim() : ""
+    return { notes: notesPart.replace(notesHeading, "").trim(), chapters }
+}
+
 const processVideo = asyncHandler(async (req, res) => {
     const { youtubeUrl } = req.body
 
@@ -61,7 +71,9 @@ NOTES:
 (write bullet point study notes here)
 
 CHAPTERS:
-(list the main topics covered)
+(list the main topics covered, one per line)
+
+Put the words NOTES: and CHAPTERS: on their own lines, as plain text
 
 Transcript:\n${transcript}`)
 
@@ -70,9 +82,9 @@ ${transcript}`))
 
 let notes = "", chapters = "", flashcards = [], quiz = []
 
-const parts = notesAndChapters.split('CHAPTERS:')
-notes = parts[0].replace('NOTES:', '').trim()
-chapters = parts[1]?.trim() || ""
+const split = splitNotesAndChapters(notesAndChapters)
+notes = split.notes
+chapters = split.chapters
 try {
     const p2 = extractJSON(flashcardsAndQuiz)
     flashcards = p2.flashcards || []
