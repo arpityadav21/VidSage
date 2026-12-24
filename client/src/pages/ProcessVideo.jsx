@@ -1,7 +1,7 @@
+import Spinner from '../components/Spinner'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../api/axios'
-import { useAuth } from '../context/AuthContext'
 
 function ProcessVideo() {
     const [url, setUrl] = useState('')
@@ -47,9 +47,9 @@ return (
                 <button
                     type="submit"
                     disabled={loading}
-                    className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 text-white font-bold py-3 rounded-lg"
+                    className="w-full flex items-center justify-center gap-2 bg-marker hover:bg-marker-dark disabled:opacity-60 text-gray-900 font-bold py-3 rounded-lg"
                 >
-                    {loading ? 'Processing... (this may take 20 seconds)' : 'Process Video'}
+                    {loading ? <><Spinner size={18} /> Processing... this can take up to a minute</> : 'Process video'}
                 </button>
             </form>
         </div>

@@ -2,6 +2,8 @@ import Spinner from '../components/Spinner'
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import api from '../api/axios'
+import Prose from '../components/Prose'
+import Quiz from '../components/Quiz'
 
 function StudyPage() {
     const { videoId } = useParams()
@@ -9,7 +11,6 @@ function StudyPage() {
     const [loading, setLoading] = useState(true)
     const [activeTab, setActiveTab] = useState('summary')
     const [flipped, setFlipped] = useState({})
-    const [quizAnswers, setQuizAnswers] = useState({})
     const [messages, setMessages] = useState([])
     const [userInput, setUserInput] = useState('')
     const [aiLoading, setAiLoading] = useState(false)
@@ -28,9 +29,9 @@ function StudyPage() {
         fetchVideo()
     }, [videoId])
 
-    const handleAskAI = async () => {
-        if (!userInput.trim()) return
-        const question = userInput
+    const handleAskAI = async (preset) => {
+        const question = (typeof preset === 'string' ? preset : userInput).trim()
+        if (!question) return
         setUserInput('')
         setMessages(prev => [...prev, { role: 'user', text: question }])
         setAiLoading(true)
@@ -40,160 +41,130 @@ function StudyPage() {
                 context: `Title: ${video.title}\n\nSummary: ${video.summary}\n\nNotes: ${video.notes}\n\nChapters: ${video.chapters}`
             })
             setMessages(prev => [...prev, { role: 'ai', text: res.data.data.answer }])
-        } catch (err) {
-            setMessages(prev => [...prev, { role: 'ai', text: 'Something went wrong. Try again.' }])
+        } catch {
+            setMessages(prev => [...prev, { role: 'ai', text: 'I could not answer that. Please try again.' }])
         } finally {
             setAiLoading(false)
         }
     }
 
-    if (loading) return <div className="min-h-screen bg-gray-900 flex items-center justify-center text-white text-xl"><Spinner size={36} /></div>
-    if (!video) return <div className="min-h-screen bg-gray-900 flex items-center justify-center text-white text-xl">Video not found</div>
+    if (loading) return <div className="min-h-screen bg-gray-900 flex items-center justify-center text-white"><Spinner size={36} /></div>
+    if (!video) return <div className="min-h-screen bg-gray-900 flex items-center justify-center text-gray-300 text-xl">Video not found</div>
 
-    const tabs = ['summary', 'notes', 'chapters', 'flashcards', 'quiz', 'ask ai']
+    const tabs = [
+        { id: 'summary', label: 'Summary' },
+        { id: 'notes', label: 'Notes' },
+        { id: 'chapters', label: 'Chapters' },
+        { id: 'flashcards', label: 'Flashcards' },
+        { id: 'quiz', label: 'Quiz' },
+        { id: 'ask ai', label: 'Ask AI' },
+    ]
+    const suggestions = ['Explain the main idea simply', 'What should I remember for an exam?', 'Give me 3 practice questions']
 
     return (
-        <div className="min-h-screen bg-gray-900 text-white p-8">
-            <h1 className="text-3xl font-bold mb-2">{video.title || video.videoId}</h1>
-            <a href={video.youtubeUrl} target="_blank" className="text-blue-400 text-sm mb-6 block">Watch on YouTube ↗</a>
+        <div className="min-h-screen bg-gray-900 text-white">
+            <div className="max-w-4xl mx-auto px-6 pt-10 pb-16">
+                <h1 className="text-3xl md:text-4xl font-extrabold leading-tight mb-2">{video.title || video.videoId}</h1>
+                <p className="text-gray-400 mb-8">
+                    {video.authorName && <span>{video.authorName} · </span>}
+                    <a href={video.youtubeUrl} target="_blank" rel="noreferrer" className="text-marker hover:underline">Watch on YouTube</a>
+                </p>
 
-           {/* Tabs */}
-<div className="flex gap-2 mb-6 flex-wrap">
-    {tabs.map(tab => (
-        <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            className={`px-4 py-2 rounded-lg capitalize font-semibold ${
-                activeTab === tab 
-                    ? 'bg-blue-600' 
-                    : tab === 'ask ai' 
-                        ? 'bg-indigo-500 hover:bg-indigo-400 text-white' 
-                        : 'bg-gray-700 hover:bg-gray-600'
-            }`}
-        >
-            {tab}
-        </button>
-    ))}
-</div>
-
-            {/* Summary */}
-            {activeTab === 'summary' && (
-                <div className="bg-gray-800 rounded-xl p-6">
-                    <h2 className="text-xl font-bold mb-4">Summary</h2>
-                    <p className="text-gray-300 leading-relaxed">{video.summary}</p>
-                </div>
-            )}
-
-            {/* Notes */}
-            {activeTab === 'notes' && (
-                <div className="bg-gray-800 rounded-xl p-6">
-                    <h2 className="text-xl font-bold mb-4">Study Notes</h2>
-                    <pre className="text-gray-300 whitespace-pre-wrap leading-relaxed">
-                        {typeof video.notes === 'string' ? video.notes : JSON.stringify(video.notes, null, 2)}
-                    </pre>
-                </div>
-            )}
-
-            {/* Chapters */}
-            {activeTab === 'chapters' && (
-                <div className="bg-gray-800 rounded-xl p-6">
-                    <h2 className="text-xl font-bold mb-4">Chapters</h2>
-                    <pre className="text-gray-300 whitespace-pre-wrap leading-relaxed">
-                        {typeof video.chapters === 'string' ? video.chapters : JSON.stringify(video.chapters, null, 2)}
-                    </pre>
-                </div>
-            )}
-
-            {/* Flashcards */}
-            {activeTab === 'flashcards' && (
-                <div>
-                    <h2 className="text-xl font-bold mb-4">Flashcards</h2>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {video.flashcards?.map((card, i) => (
-                            <div
-                                key={i}
-                                onClick={() => setFlipped(prev => ({ ...prev, [i]: !prev[i] }))}
-                                className="bg-gray-800 rounded-xl p-6 cursor-pointer hover:bg-gray-700 min-h-32 flex items-center justify-center text-center"
-                            >
-                                <p className="text-gray-300">{flipped[i] ? card.answer : card.question}</p>
-                            </div>
-                        ))}
-                    </div>
-                    <p className="text-gray-500 text-sm mt-3">Click a card to flip it</p>
-                </div>
-            )}
-
-            {/* Quiz */}
-            {activeTab === 'quiz' && (
-                <div>
-                    <h2 className="text-xl font-bold mb-4">Quiz</h2>
-                    {video.quiz?.map((q, i) => (
-                        <div key={i} className="bg-gray-800 rounded-xl p-6 mb-4">
-                            <p className="font-semibold mb-3">{i + 1}. {q.question}</p>
-                            <div className="flex flex-col gap-2">
-                                {q.options?.map((opt, j) => (
-                                    <button
-                                        key={j}
-                                        onClick={() => setQuizAnswers(prev => ({ ...prev, [i]: opt }))}
-                                        className={`text-left px-4 py-2 rounded-lg ${
-                                            quizAnswers[i] === opt
-                                                ? opt === q.answer || q.options?.indexOf(q.answer) === j
-                                                    ? 'bg-green-600'
-                                                    : 'bg-red-600'
-                                                : 'bg-gray-700 hover:bg-gray-600'
-                                        }`}
-                                    >
-                                        {opt}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
+                <div role="tablist" className="flex gap-1 border-b border-gray-700 mb-8 overflow-x-auto">
+                    {tabs.map(tab => (
+                        <button
+                            key={tab.id}
+                            role="tab"
+                            aria-selected={activeTab === tab.id}
+                            onClick={() => setActiveTab(tab.id)}
+                            className={`px-4 py-3 font-semibold whitespace-nowrap border-b-2 -mb-px transition-colors ${
+                                activeTab === tab.id ? 'border-marker text-white' : 'border-transparent text-gray-400 hover:text-white'
+                            }`}
+                        >
+                            {tab.label}
+                            {tab.id === 'quiz' && video.quizBest != null && <span className="ml-2 text-xs text-marker">{video.quizBest}%</span>}
+                        </button>
                     ))}
                 </div>
-            )}
 
-            {/* Ask AI */}
-            {activeTab === 'ask ai' && (
-                <div className="bg-gray-800 rounded-xl p-6 flex flex-col h-[500px]">
-                    <h2 className="text-xl font-bold mb-4">Ask AI about this video</h2>
+                {activeTab === 'summary' && <Prose text={video.summary} />}
+                {activeTab === 'notes' && <Prose text={video.notes} />}
+                {activeTab === 'chapters' && <Prose text={video.chapters} />}
 
-                    {/* Messages */}
-                    <div className="flex-1 overflow-y-auto flex flex-col gap-3 mb-4">
-                        {messages.length === 0 && (
-                            <p className="text-gray-500 text-sm">Ask anything about this video...</p>
-                        )}
-                        {messages.map((msg, i) => (
-                            <div key={i} className={`px-4 py-3 rounded-xl max-w-2xl ${msg.role === 'user' ? 'bg-indigo-600 self-end' : 'bg-gray-700 self-start'}`}>
-                                <p className="text-gray-100 text-sm leading-relaxed">{msg.text}</p>
-                            </div>
-                        ))}
-                        {aiLoading && (
-                            <div className="bg-gray-700 self-start px-4 py-3 rounded-xl">
-                                <p className="text-gray-400 text-sm">Thinking...</p>
-                            </div>
-                        )}
+                {activeTab === 'flashcards' && (
+                    <div>
+                        {(!video.flashcards || video.flashcards.length === 0) && <p className="text-gray-400">No flashcards for this video.</p>}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            {video.flashcards?.map((card, i) => (
+                                <button
+                                    key={i}
+                                    onClick={() => setFlipped(prev => ({ ...prev, [i]: !prev[i] }))}
+                                    className={`flip h-44 text-left ${flipped[i] ? 'flipped' : ''}`}
+                                    aria-label={flipped[i] ? 'Showing answer. Click to show question' : 'Showing question. Click to show answer'}
+                                >
+                                    <div className="flip-inner">
+                                        <div className="flip-face bg-gray-800 border border-gray-700 rounded-2xl p-6 flex items-center justify-center text-center">
+                                            <p className="text-lg font-semibold">{card.question}</p>
+                                        </div>
+                                        <div className="flip-face flip-back bg-gray-700 border border-marker/60 rounded-2xl p-6 flex items-center justify-center text-center">
+                                            <p className="text-gray-200">{card.answer}</p>
+                                        </div>
+                                    </div>
+                                </button>
+                            ))}
+                        </div>
+                        <p className="text-gray-500 text-sm mt-4">Click a card to flip it.</p>
                     </div>
+                )}
 
-                    {/* Input */}
-                    <div className="flex gap-3">
-                        <input
-                            type="text"
-                            value={userInput}
-                            onChange={(e) => setUserInput(e.target.value)}
-                            onKeyDown={(e) => e.key === 'Enter' && handleAskAI()}
-                            placeholder="Ask something about this video..."
-                            className="flex-1 bg-gray-700 text-white rounded-lg px-4 py-2 outline-none"
-                        />
-                        <button
-                            onClick={handleAskAI}
-                            disabled={aiLoading}
-                            className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-600 px-4 py-2 rounded-lg font-semibold"
-                        >
-                            Send
-                        </button>
+                {activeTab === 'quiz' && <Quiz video={video} onVideoChange={setVideo} />}
+
+                {activeTab === 'ask ai' && (
+                    <div className="bg-gray-800 rounded-2xl p-6 flex flex-col h-[560px]">
+                        <div className="flex-1 overflow-y-auto flex flex-col gap-3 mb-4">
+                            {messages.length === 0 && (
+                                <div>
+                                    <p className="text-gray-400 mb-3">Ask anything about this video. Answers come from its summary, notes and chapters.</p>
+                                    <div className="flex flex-wrap gap-2">
+                                        {suggestions.map(s => (
+                                            <button key={s} onClick={() => handleAskAI(s)} className="px-3 py-1.5 rounded-full border border-gray-600 hover:border-marker text-sm text-gray-300">
+                                                {s}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                            {messages.map((msg, i) => (
+                                <div key={i} className={`px-4 py-3 rounded-2xl max-w-2xl ${msg.role === 'user' ? 'bg-marker text-gray-900 self-end' : 'bg-gray-700 self-start'}`}>
+                                    <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.text}</p>
+                                </div>
+                            ))}
+                            {aiLoading && (
+                                <div className="bg-gray-700 self-start px-4 py-3 rounded-2xl flex items-center gap-2 text-gray-300 text-sm">
+                                    <Spinner size={14} /> Thinking...
+                                </div>
+                            )}
+                        </div>
+                        <div className="flex gap-3">
+                            <input
+                                type="text"
+                                value={userInput}
+                                onChange={(e) => setUserInput(e.target.value)}
+                                onKeyDown={(e) => e.key === 'Enter' && handleAskAI()}
+                                placeholder="Ask something about this video..."
+                                className="flex-1 bg-gray-700 text-white rounded-xl px-4 py-3 outline-none"
+                            />
+                            <button
+                                onClick={() => handleAskAI()}
+                                disabled={aiLoading}
+                                className="bg-marker hover:bg-marker-dark disabled:opacity-60 text-gray-900 px-5 py-3 rounded-xl font-bold"
+                            >
+                                Send
+                            </button>
+                        </div>
                     </div>
-                </div>
-            )}
+                )}
+            </div>
         </div>
     )
 }

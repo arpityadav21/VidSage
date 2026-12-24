@@ -30,7 +30,7 @@ function Home() {
                    { title: '📚 Chapters', desc: 'Auto-generated chapter breakdowns to navigate content easily.' },
                    { title: '🗒️ Notes', desc: 'Get full length notes from the video to understand properly.' },
                    { title: '🃏 Flashcards', desc: 'Auto-generated flashcards to reinforce what you just learned.' },
-                   { title: '🧠 Quiz', desc: 'Test yourself with quizzes and track your weak areas over time.' },
+                   { title: '🧠 Quiz', desc: 'Test yourself with quizzes and see your score improve with every attempt.' },
                    { title: '🗂️ Library', desc: 'Every video you study is saved to your dashboard — searchable and organized in one place.' },
                 ].map((f) => (
                     <div key={f.title} className="bg-gray-800 rounded-xl p-6">

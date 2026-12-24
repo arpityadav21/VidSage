@@ -93,7 +93,7 @@ function Register() {
                 <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-70 text-white font-bold py-3 rounded-lg flex items-center justify-center gap-2"
+                    className="w-full bg-marker hover:bg-marker-dark disabled:opacity-70 text-gray-900 font-bold py-3 rounded-lg flex items-center justify-center gap-2"
                 >
                     {submitting ? <><Spinner /> Creating account...</> : 'Register'}
                 </button>

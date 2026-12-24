@@ -46,9 +46,23 @@ const videoSchema = new mongoose.Schema({
     {
         question: String,
         options: [String],
-        answer: String
+        answer: String,
+        answerIndex: Number,
+        explanation: String
     }
     ],
+    quizBest: {
+        type: Number,
+        default: null
+    },
+    quizLast: {
+        type: Number,
+        default: null
+    },
+    quizAttempts: {
+        type: Number,
+        default: 0
+    },
     personalNotes: {
         type: String,
         default: ""
