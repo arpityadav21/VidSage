@@ -1,3 +1,4 @@
+import Spinner from '../components/Spinner'
 import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import api from '../api/axios'
@@ -23,7 +24,7 @@ function Dashboard() {
         fetchVideos()
     }, [])
 
-    if (loading) return <div className="min-h-screen bg-gray-900 flex items-center justify-center text-white">Loading...</div>
+    if (loading) return <div className="min-h-screen bg-gray-900 flex items-center justify-center text-white"><Spinner size={36} /></div>
 
     return (
         <div className="min-h-screen bg-gray-900 text-white p-8">

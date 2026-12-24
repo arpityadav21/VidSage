@@ -1,3 +1,4 @@
+import Spinner from '../components/Spinner'
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import api from '../api/axios'
@@ -46,7 +47,7 @@ function StudyPage() {
         }
     }
 
-    if (loading) return <div className="min-h-screen bg-gray-900 flex items-center justify-center text-white text-xl">Loading...</div>
+    if (loading) return <div className="min-h-screen bg-gray-900 flex items-center justify-center text-white text-xl"><Spinner size={36} /></div>
     if (!video) return <div className="min-h-screen bg-gray-900 flex items-center justify-center text-white text-xl">Video not found</div>
 
     const tabs = ['summary', 'notes', 'chapters', 'flashcards', 'quiz', 'ask ai']

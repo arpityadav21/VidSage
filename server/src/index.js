@@ -3,6 +3,7 @@ import express from "express"
 import cors from "cors"
 import cookieParser from "cookie-parser"
 import connectDB from "./db/index.js"
+import { User } from "./models/user.model.js"
 import userRouter from "./routes/user.routes.js"
 import videoRouter from "./routes/video.routes.js"
 
@@ -15,6 +16,15 @@ app.use(cors({
 
 app.use(express.json())
 app.use(cookieParser())
+
+app.get("/health", async (req, res) => {
+    try {
+        await User.countDocuments()
+        res.json({ status: "ok" })
+    } catch (error) {
+        res.status(500).json({ status: "db error" })
+    }
+})
 
 app.use("/api/v1/users", userRouter)
 app.use("/api/v1/videos", videoRouter)

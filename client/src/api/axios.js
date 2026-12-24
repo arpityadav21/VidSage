@@ -2,7 +2,8 @@ import axios from 'axios'
 
 const api = axios.create({
     baseURL: 'https://vidsage-yjyw.onrender.com/api/v1',
-    withCredentials: true
+    withCredentials: true,
+    timeout: 60000
 })
 
 api.interceptors.request.use((config) => {

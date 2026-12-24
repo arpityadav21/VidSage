@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import api from '../api/axios'
+import Spinner from '../components/Spinner'
 import { useAuth } from '../context/AuthContext'
 
 function Register() {
@@ -9,6 +10,7 @@ function Register() {
     const [password, setPassword] = useState('')
     const [showPassword, setShowPassword] = useState(false)
     const [error, setError] = useState('')
+    const [submitting, setSubmitting] = useState(false)
 
     const { setUser } = useAuth()
     const navigate = useNavigate()
@@ -17,13 +19,24 @@ function Register() {
     const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
+    if (!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(email.trim())) {
+        setError('Please enter a valid email address')
+        return
+    }
+    if (password.length < 6) {
+        setError('Password must be at least 6 characters')
+        return
+    }
+    setSubmitting(true)
     try {
         const res = await api.post('/users/register', { name,email, password })
         setUser(res.data.data.user)
         localStorage.setItem('accessToken', res.data.data.accessToken)
         navigate('/dashboard')
     } catch (err) {
-        setError(err.response?.data?.message || 'Login failed')
+        setError(err.code === 'ECONNABORTED' ? 'Server is waking up, please try again in a minute' : err.response?.data?.message || 'Registration failed')
+    } finally {
+        setSubmitting(false)
     }
 }
 
@@ -79,10 +92,12 @@ function Register() {
 
                 <button
                     type="submit"
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg"
+                    disabled={submitting}
+                    className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-70 text-white font-bold py-3 rounded-lg flex items-center justify-center gap-2"
                 >
-                    Register
+                    {submitting ? <><Spinner /> Creating account...</> : 'Register'}
                 </button>
+                {submitting && <p className="text-gray-400 text-sm text-center mt-3">The first request can take up to a minute while the server wakes up.</p>}
             </form>
 
             <p className="text-gray-400 text-center mt-4">
